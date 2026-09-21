@@ -5,6 +5,8 @@ const cors = require('cors');
 const app = express();
 app.use(cors());
 app.use(express.json());
+const connectToDb = require('./db/db.js');
+connectToDb();
 
 app.get('/', (req, res) => {
   res.send("my name is hardik and i am the best .. and it all about me vs me ");
