@@ -8,8 +8,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 const connectToDb = require('./db/db.js');
 connectToDb();
+
 const userRoutes = require('./routes/user.routes.js');
-app.use('/api/user', userRoutes);
+app.use('/api/users', userRoutes);
 
 
 app.get('/', (req, res) => {
