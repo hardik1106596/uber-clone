@@ -28,8 +28,6 @@ module.exports.registerUser = async (req, res, next) => {
         tokenl, user
       }
     )
-
-
 }
 
 module.exports.loginUser = async (req, res, next) => {
@@ -63,9 +61,12 @@ module.exports.loginUser = async (req, res, next) => {
 
 }
 
-
-module.exports.getUserProfile = async (req, res, next) => {
-  res.status(200).json(req.user);
+module.exports.getUserProfile = async (req, res, next) =>
+{
+    res.status(200).json({ user: req.user });
 }
+
+//the get user profile only can seen by user for that thing we need one middleware who can check if user is same then give otherwise print the  error message create middleware
+
 
 

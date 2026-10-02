@@ -22,8 +22,8 @@ router.post('/login',
   ],userController.loginUser
 )
 
-
 router.get('/profile',userController.getUserProfile)
+
 
 
 
