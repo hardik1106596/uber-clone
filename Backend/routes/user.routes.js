@@ -2,6 +2,7 @@ const expresss = require('express');
 const router = expresss.Router();
 const {body} = require('express-validator');
 const userController = require('../controllers/user.controller');
+const authMiddleware = require('../middlewares/auth.middleware');
 
 //we get data from frontend to validate that dat we need one thing expresss validator
 
@@ -22,11 +23,6 @@ router.post('/login',
   ],userController.loginUser
 )
 
-router.get('/profile',userController.getUserProfile)
-
-
-
-
-
-
+router.get('/profile',authMiddleware.authUser ,userController.getUserProfile)
+router.get('/logout',authMiddleware.authUser ,userController.logoutUser)
 module.exports = router;
