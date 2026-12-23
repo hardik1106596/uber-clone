@@ -1,56 +1,93 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 
 const userSchema = new mongoose.Schema(
     {
         fullname:
         {
-            firstname: {
+            firstname:
+            {
                 type: String,
                 required: true,
-                minlength: [3, 'please enter firstname greter then 3 character']
+                trim: true,
+                minlength: 3
             },
-            lastname: {
+
+            lastname:
+            {
                 type: String,
-                required: false,
-                minlength: [3, 'please enter lastname greter then 3 character']
+                trim: true,
+                minlength: 3
             }
         },
+
         email:
         {
             type: String,
+            required: true,
             unique: true,
-            minlength: [5, "please enter email length atleast 8 digit"]
+            lowercase: true,
+            trim: true
         },
+
         password:
         {
             type: String,
             required: true,
-            select: false,
+            select: false
         },
-        //for use tracking we declare and use in next
+
         socketId:
         {
-            type: String,
+            type: String
+        }
+    },
+
+    {
+        timestamps: true,
+
+        toJSON:
+        {
+            transform: function (doc, ret)
+            {
+                delete ret.password;
+                delete ret.__v;
+                return ret;
+            }
         }
     }
-)
+);
 
-userSchema.methods.generateAuthToken = async function () {
-    const token = jwt.sign({ id: this._id }, process.env.JWT_SECRET,{ expiresIn : '24h' });
+userSchema.methods.generateAuthToken = function ()
+{
+    const token = jwt.sign(
+        {
+            id: this._id.toString(),
+            role: 'user'
+        },
+
+        process.env.JWT_SECRET,
+        {
+            expiresIn: '24h',
+            jwtid: crypto.randomUUID()
+        }
+    );
+
     return token;
-}
+};
 
-userSchema.methods.comparePassword = async function (password) {
+userSchema.methods.comparePassword = async function (password)
+{
     return await bcrypt.compare(password, this.password);
-}
+};
 
-userSchema.statics.hashPassword = async function (password) {
+userSchema.statics.hashPassword = async function (password)
+{
     return await bcrypt.hash(password, 10);
-}
+};
 
 const userModel = mongoose.model('user', userSchema);
 
 module.exports = userModel;
-

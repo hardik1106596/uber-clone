@@ -1,28 +1,128 @@
-const expresss = require('express');
-const router = expresss.Router();
-const {body} = require('express-validator');
+const express = require('express');
+const router = express.Router();
+const { body } = require('express-validator');
 const userController = require('../controllers/user.controller');
 const authMiddleware = require('../middlewares/auth.middleware');
 
-//we get data from frontend to validate that dat we need one thing expresss validator
 
-router.post('/register',
-  [
-    body('email').isEmail().withMessage('Please enter a valid email'),
-    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long'),
-    body('fullname.firstname').isLength({ min: 3 }).withMessage('First name must be at least 3 characters long'),
-    body('fullname.lastname').isLength({ min: 3 }).withMessage('Last name must be at least 3 characters long')
-  ],
-  userController.registerUser
-)
+// 1. REGISTER USER
 
-router.post('/login',
-  [
-    body('email').isEmail().withMessage('Please enter a valid email'),
-    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters long')
-  ],userController.loginUser
-)
+router.post( '/register',
+    [
+        body('email')
+            .isString()
+            .bail()
+            .trim()
+            .isEmail()
+            .withMessage('Please enter a valid email')
+            .toLowerCase(),
 
-router.get('/profile',authMiddleware.authUser ,userController.getUserProfile)
-router.get('/logout',authMiddleware.authUser ,userController.logoutUser)
+        body('password')
+            .isString()
+            .bail()
+            .isLength({ min: 6 })
+            .withMessage('Password must be at least 6 characters long')
+            .custom(value => Buffer.byteLength(value, 'utf8') <= 72)
+            .withMessage('Password must not exceed 72 bytes'),
+
+        body('fullname.firstname')
+            .isString()
+            .bail()
+            .trim()
+            .isLength({ min: 3 })
+            .withMessage('First name must be at least 3 characters long'),
+
+        body('fullname.lastname')
+            .optional()
+            .isString()
+            .bail()
+            .trim()
+            .isLength({ min: 3 })
+            .withMessage('Last name must be at least 3 characters long')
+    ],
+    userController.registerUser
+);
+
+
+// 2. LOGIN USER
+
+router.post( '/login',
+    [
+        body('email')
+            .isString()
+            .bail()
+            .trim()
+            .isEmail()
+            .withMessage('Please enter a valid email')
+            .toLowerCase(),
+
+        body('password')
+            .isString()
+            .bail()
+            .isLength({ min: 6 })
+            .withMessage('Password must be at least 6 characters long')
+            .custom(value => Buffer.byteLength(value, 'utf8') <= 72)
+            .withMessage('Invalid password length')
+    ],
+    userController.loginUser
+);
+
+
+// 3. GET USER PROFILE
+
+router.get( '/profile', authMiddleware.authUser, userController.getUserProfile );
+
+// 4. UPDATE USER PROFILE
+
+router.patch( '/update', authMiddleware.authUser,
+      [
+        body('email')
+            .optional()
+            .isString()
+            .bail()
+            .trim()
+            .isEmail()
+            .withMessage('Please enter a valid email')
+            .toLowerCase(),
+
+        body('password')
+            .optional()
+            .isString()
+            .bail()
+            .isLength({ min: 6 })
+            .withMessage('Password must be at least 6 characters long')
+            .custom(value => Buffer.byteLength(value, 'utf8') <= 72)
+            .withMessage('Password must not exceed 72 bytes'),
+
+        body('currentPassword')
+            .optional()
+            .isString()
+            .withMessage('Current password must be a string'),
+
+        body('fullname.firstname')
+            .optional()
+            .isString()
+            .bail()
+            .trim()
+            .isLength({ min: 3 })
+            .withMessage('First name must be at least 3 characters long'),
+
+        body('fullname.lastname')
+            .optional()
+            .isString()
+            .bail()
+            .trim()
+            .isLength({ min: 3 })
+            .withMessage('Last name must be at least 3 characters long')
+    ],
+    userController.updateUser
+);
+
+// 5. DELETE USER
+
+router.delete( '/delete', authMiddleware.authUser, userController.deleteUser );
+
+// 6. LOGOUT USER
+
+router.post( '/logout', authMiddleware.authUser, userController.logoutUser );
 module.exports = router;
