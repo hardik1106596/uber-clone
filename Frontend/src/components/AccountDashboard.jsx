@@ -142,7 +142,7 @@ function AccountDashboard({ role, token, onLogout }) {
 
     async function deleteAccount() {
         if (!form.currentPassword) {
-            setError('Enter your current password first');
+            setError('enter your current password first');
             return;
         }
 

@@ -29,7 +29,6 @@ function AuthForm({ role, onLogin }) {
             [event.target.name]: event.target.value
         }));
     }
-
     async function handleSubmit(event) {
         event.preventDefault();
         setError('');
