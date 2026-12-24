@@ -117,7 +117,7 @@ function AccountDashboard({ role, token, onLogout }) {
             const data = await apiRequest(`${base}/update`, 'PATCH', body, token);
 
             if (form.password) {
-                alert('Password updated. Please login again.');
+                alert('Password Updated. Please login again.');
                 onLogout();
                 return;
             }
