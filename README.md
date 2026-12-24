@@ -374,6 +374,7 @@ This project demonstrates practical implementation of:
 ## 👨‍💻 Author
 
 **Hardik Sagadhara**
+**Kirtan Sojitra**
 
 B.Tech IT | Full Stack Developer
 
