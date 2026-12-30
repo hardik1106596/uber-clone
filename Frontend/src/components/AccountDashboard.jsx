@@ -8,6 +8,7 @@ function AccountDashboard({ role, token, onLogout }) {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
+    const [statusLoading, setStatusLoading] = useState(false);
 
     const base = `/${role}s`;
     const roleName = role === 'user' ? 'Passenger' : 'Driver';
@@ -132,6 +133,35 @@ function AccountDashboard({ role, token, onLogout }) {
         }
     }
 
+    async function toggleDriverStatus()
+    {
+            const newStatus = !profile.isOnline;
+
+            try {
+                setStatusLoading(true);
+                setError('');
+                setMessage('');
+
+                const data = await apiRequest(
+                    '/drivers/status',
+                    'PATCH',
+                    { isOnline: newStatus },
+                    token
+                );
+
+                setProfile(previous => ({
+                    ...previous,
+                    isOnline: data.isOnline
+                }));
+
+                setMessage(data.message);
+            } catch (error) {
+                setError(error.message);
+            } finally {
+                setStatusLoading(false);
+            }
+        }
+
     async function logout() {
         try {
             await apiRequest(`${base}/logout`, 'POST', null, token);
@@ -213,6 +243,28 @@ function AccountDashboard({ role, token, onLogout }) {
                                 <p><strong>Colour:</strong> {profile.vehicle?.color}</p>
                                 <p><strong>Capacity:</strong> {profile.vehicle?.capacity}</p>
                                 <p><strong>Verified:</strong> {profile.isVerified ? 'Yes' : 'No'}</p>
+
+                                <div className="driver-availability">
+                                    <h3>Driver Availability</h3>
+
+                                    <p>
+                                        <strong>Status: </strong>
+                                        <span style={{
+                                            color: profile.isOnline ? 'green' : 'red',
+                                            fontWeight: 'bold'
+                                        }}>
+                                            {profile.isOnline ? 'Online' : 'Offline'}
+                                        </span>
+                                    </p>
+
+                                    <button
+                                        onClick={toggleDriverStatus}
+                                        disabled={statusLoading}
+                                    >
+                                        {statusLoading ? 'Updating...' : profile.isOnline ? 'Go Offline'
+                                                : 'Go Online'}
+                                    </button>
+                                </div>
                             </>
                         )}
 

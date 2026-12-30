@@ -225,7 +225,6 @@ router.patch(
     driverController.updateDriver
 );
 
-
 // 5. DELETE DRIVER
 
 router.delete( '/delete', authMiddleware.authDriver, driverController.deleteDriver);
@@ -233,6 +232,7 @@ router.delete( '/delete', authMiddleware.authDriver, driverController.deleteDriv
 // 6. LOGOUT DRIVER
 
 router.post('/logout', authMiddleware.authDriver, driverController.logoutDriver );
+
 
 router.patch( '/location', authMiddleware.authDriver,
     [
@@ -249,5 +249,8 @@ router.patch( '/location', authMiddleware.authDriver,
 
     driverController.updateDriverLocation
 );
+
+
+router.patch( '/status', authMiddleware.authDriver, driverController.updateDriverStatus );
 
 module.exports = router;

@@ -1,6 +1,8 @@
 const adminService = require('../services/admin.services');
 const sessionService = require('../services/session.services');
 const { validationResult } = require('express-validator');
+const userModel = require('../models/user.model');
+const driverModel = require('../models/driver.model');
 
 // 1. ADMIN LOGIN
 
@@ -287,6 +289,50 @@ module.exports.logoutAdmin = async (req, res, next) =>
 
     catch (error)
     {
+        return next(error);
+    }
+};
+
+
+module.exports.getDashboardStats = async (req, res, next) => {
+    try {
+        const totalUsers = await userModel.countDocuments();
+
+        const totalDrivers = await driverModel.countDocuments();
+
+        const onlineDrivers = await driverModel.countDocuments({
+            isOnline: true
+        });
+
+        return res.status(200).json({
+            totalUsers,
+            totalDrivers,
+            onlineDrivers
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};
+
+// GET LIVE ONLINE DRIVERS
+
+module.exports.getLiveDrivers = async (req, res, next) => {
+    try {
+        const drivers = await driverModel.find({
+            isOnline: true,
+            'location.type': 'Point',
+            'location.coordinates.0': { $exists: true },
+            'location.coordinates.1': { $exists: true }
+        }).select('fullname location locationUpdatedAt isOnline');
+
+        return res.status(200).json({
+            message: 'Live drivers fetched successfully',
+            count: drivers.length,
+            drivers
+        });
+
+    } catch (error) {
         return next(error);
     }
 };

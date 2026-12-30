@@ -432,17 +432,53 @@ module.exports.logoutDriver = async (req, res, next) =>
 
 // UPDATE DRIVER LOCATION
 
+module.exports.updateDriverStatus = async (req, res, next) => {
+    try {
+        const { isOnline } = req.body;
+
+        if (typeof isOnline !== 'boolean') {
+            return res.status(400).json({
+                message: 'isOnline must be true or false'
+            });
+        }
+
+        const driver = await driverModel.findByIdAndUpdate(
+            req.driver._id,
+            { isOnline },
+            {
+                returnDocument: 'after',
+                runValidators: true
+            }
+        );
+
+        if (!driver) {
+            return res.status(404).json({
+                message: 'Driver not found'
+            });
+        }
+
+        return res.status(200).json({
+            message: isOnline ? 'Driver is online' : 'Driver is offline',
+            isOnline: driver.isOnline
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};
+
+
+// UPDATE DRIVER LOCATION
+
 module.exports.updateDriverLocation = async (req, res, next) => {
     try {
-
-
         const errors = validationResult(req);
 
-            if (!errors.isEmpty()) {
-                return res.status(400).json({
-                    errors: errors.array()
-                });
-            }
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                errors: errors.array()
+            });
+        }
 
         const { latitude, longitude } = req.body;
 

@@ -5,6 +5,9 @@ const adminController = require('../controllers/admin.controller');
 const authMiddleware = require('../middlewares/auth.middleware');
 
 
+// LIVE ONLINE DRIVERS
+router.get('/drivers/live', adminController.getLiveDrivers);
+
 // 1. ADMIN LOGIN
 
 router.post(
@@ -64,6 +67,8 @@ router.get( '/drivers/:id', adminController.getDriverById );
 
 // 10. ACTIVITY
 router.get( '/activity', adminController.getActivity );
+
+router.get('/dashboard/stats', adminController.getDashboardStats);
 
 // 11. ADMIN LOGOUT
 router.post( '/logout', adminController.logoutAdmin );

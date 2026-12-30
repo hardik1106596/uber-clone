@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../api';
+import LiveDriverMap from './admin/LiveDriverMap';
+import useLiveDrivers from '../hooks/useLiveDrivers';
 
 function AdminDashboard({ token, onLogout }) {
     const [stats, setStats] = useState(null);
@@ -11,6 +13,8 @@ function AdminDashboard({ token, onLogout }) {
     const [error, setError] = useState('');
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+
+    const { drivers: liveDrivers, loading: liveLoading, error: liveError } = useLiveDrivers(token);
 
     async function loadStats() {
         try {
@@ -280,6 +284,24 @@ function AdminDashboard({ token, onLogout }) {
                 </div>
             </div>
 
+            <section className="panel">
+                <h2>Live Driver Map</h2>
+
+                {liveLoading && <p>Loading live drivers...</p>}
+
+                {liveError && (
+                    <p className="error">{liveError}</p>
+                )}
+
+                {!liveLoading && !liveError && (
+                    <>
+                        <LiveDriverMap drivers={liveDrivers} />
+
+                        <h3>Online Drivers: {liveDrivers.length}</h3>
+                    </>
+                )}
+            </section>
+
             {selected && (
                 <div className="panel">
                     <div className="heading">
@@ -310,6 +332,7 @@ function AdminDashboard({ token, onLogout }) {
                 </div>
             )}
         </div>
+
     );
 }
 
