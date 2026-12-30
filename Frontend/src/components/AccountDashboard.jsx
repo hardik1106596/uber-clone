@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../api';
+import LocationTracker from './LocationTracker';
 
 function AccountDashboard({ role, token, onLogout }) {
     const [profile, setProfile] = useState(null);
@@ -217,6 +218,8 @@ function AccountDashboard({ role, token, onLogout }) {
 
                         <button onClick={loadProfile}>Refresh Profile</button>
                     </div>
+
+                    <LocationTracker role={role} token={token} />
 
                     <div className="panel">
                         <h3>Update Profile</h3>

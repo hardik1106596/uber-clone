@@ -349,17 +349,17 @@ module.exports.logoutUser = async (req, res, next) =>
 
 // UPDATE USER LOCATION
 
+
 module.exports.updateUserLocation = async (req, res, next) => {
     try {
-
         const errors = validationResult(req);
 
-            if (!errors.isEmpty()) {
-                return res.status(400).json({
-                    errors: errors.array()
-                });
-            }
-            
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                errors: errors.array()
+            });
+        }
+
         const { latitude, longitude } = req.body;
 
         const user = await userModel.findByIdAndUpdate(
@@ -372,7 +372,7 @@ module.exports.updateUserLocation = async (req, res, next) => {
                 locationUpdatedAt: new Date()
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         );

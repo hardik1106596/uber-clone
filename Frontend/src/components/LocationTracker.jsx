@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../api';
 
@@ -8,8 +7,10 @@ function LocationTracker({ role, token }) {
     const watchId = useRef(null);
     const lastSent = useRef(0);
 
-    function startTracking() {
-        if (!navigator.geolocation) {
+    function startTracking()
+    {
+        if (!navigator.geolocation)
+        {
             setMessage('GPS is not supported by this browser');
             return;
         }

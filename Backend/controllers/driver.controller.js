@@ -443,7 +443,7 @@ module.exports.updateDriverLocation = async (req, res, next) => {
                     errors: errors.array()
                 });
             }
-            
+
         const { latitude, longitude } = req.body;
 
         const driver = await driverModel.findByIdAndUpdate(
@@ -456,7 +456,7 @@ module.exports.updateDriverLocation = async (req, res, next) => {
                 locationUpdatedAt: new Date()
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true
             }
         );

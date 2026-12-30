@@ -1,132 +1,128 @@
+
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 
+// LOCATION SCHEMA
+const locationSchema = new mongoose.Schema(
+    {
+        type: {
+            type: String,
+            enum: ['Point'],
+            required: true
+        },
+
+        coordinates: {
+            type: [Number],
+            required: true
+        }
+    },
+    { _id: false }
+);
+
 const driverSchema = new mongoose.Schema(
     {
-        fullname:
-        {
-            firstname:
-            {
+        fullname: {
+            firstname: {
                 type: String,
                 required: true,
                 trim: true,
                 minlength: 3
             },
 
-            lastname:
-            {
+            lastname: {
                 type: String,
                 trim: true,
                 minlength: 3
             }
         },
 
-        email:
-        {
+        email: {
             type: String,
             required: true,
-            unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
+            unique: true
         },
 
-        password:
-        {
+        isOnline: {
+            type: Boolean,
+            default: false
+        },
+
+        phone: {
+            type: String,
+            required: true
+        },
+
+        licenceNumber: {
+            type: String,
+            required: true
+        },
+
+        vehicle: {
+            color: {
+                type: String,
+                required: true
+            },
+
+            plate: {
+                type: String,
+                required: true
+            },
+
+            capacity: {
+                type: Number,
+                required: true,
+                min: 1
+            },
+
+            vehicleType: {
+                type: String,
+                enum: ['car', 'motorcycle', 'auto'],
+                required: true
+            }
+        },
+
+        // DRIVER LOCATION
+        location: {
+            type: locationSchema,
+            default: undefined
+        },
+
+        locationUpdatedAt: {
+            type: Date,
+            default: null
+        },
+
+        password: {
             type: String,
             required: true,
             select: false
         },
 
-        phone:
-        {
-            type: String,
-            required: true,
-            unique: true,
-            match: /^[6-9][0-9]{9}$/
+        socketId: {
+            type: String
         },
 
-        licenceNumber:
-        {
+        status: {
             type: String,
-            required: true,
-            unique: true,
-            uppercase: true,
-            trim: true
+            enum: ['pending', 'approved', 'rejected'],
+            default: 'pending'
         },
-        location:
-        {
-                type: {
-                    type: String,
-                    enum: ['Point'],
-                    default: 'Point'
-                },
 
-                coordinates: {
-                    type: [Number],
-                    default: undefined
-                }
-            },
-            locationUpdatedAt:
-            {
-                type: Date,
-                default: null
-            },
-        vehicle:
-        {
-            color:
-            {
-                type: String,
-                required: true,
-                trim: true
-            },
-            plate:
-            {
-                type: String,
-                required: true,
-                unique: true,
-                uppercase: true,
-                trim: true
-            },
-            capacity:
-            {
-                type: Number,
-                required: true,
-                min: 1,
-                max: 8,
-                validate: Number.isInteger
-            },
-            vehicleType:
-            {
-                type: String,
-                required: true,
-                enum: ['car', 'motorcycle', 'auto']
-            }
-        },
-        isVerified:
-        {
+        isVerified: {
             type: Boolean,
             default: false
-        },
-        status:
-        {
-            type: String,
-            enum: ['active', 'inactive'],
-            default: 'inactive'
-        },
-        socketId:
-        {
-            type: String
         }
     },
 
     {
         timestamps: true,
-        toJSON:
-        {
-            transform: function (doc, ret)
-            {
+
+        toJSON: {
+            transform: function (doc, ret) {
                 delete ret.password;
                 delete ret.__v;
                 return ret;
@@ -135,11 +131,12 @@ const driverSchema = new mongoose.Schema(
     }
 );
 
+// GEOLOCATION INDEX
 driverSchema.index({ location: '2dsphere' });
 
-driverSchema.methods.generateAuthToken = function ()
-{
-    const token = jwt.sign(
+// GENERATE JWT
+driverSchema.methods.generateAuthToken = function () {
+    return jwt.sign(
         {
             id: this._id.toString(),
             role: 'driver'
@@ -150,19 +147,18 @@ driverSchema.methods.generateAuthToken = function ()
             jwtid: crypto.randomUUID()
         }
     );
-
-    return token;
 };
 
-driverSchema.methods.comparePassword = async function (password)
-{
+// COMPARE PASSWORD
+driverSchema.methods.comparePassword = async function (password) {
     return await bcrypt.compare(password, this.password);
 };
 
-driverSchema.statics.hashPassword = async function (password)
-{
+// HASH PASSWORD
+driverSchema.statics.hashPassword = async function (password) {
     return await bcrypt.hash(password, 10);
 };
 
 const driverModel = mongoose.model('driver', driverSchema);
+
 module.exports = driverModel;
