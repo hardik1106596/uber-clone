@@ -345,3 +345,50 @@ module.exports.logoutUser = async (req, res, next) =>
         return next(error);
     }
 };
+
+
+// UPDATE USER LOCATION
+
+module.exports.updateUserLocation = async (req, res, next) => {
+    try {
+
+        const errors = validationResult(req);
+
+            if (!errors.isEmpty()) {
+                return res.status(400).json({
+                    errors: errors.array()
+                });
+            }
+            
+        const { latitude, longitude } = req.body;
+
+        const user = await userModel.findByIdAndUpdate(
+            req.user._id,
+            {
+                location: {
+                    type: 'Point',
+                    coordinates: [longitude, latitude]
+                },
+                locationUpdatedAt: new Date()
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found'
+            });
+        }
+
+        return res.status(200).json({
+            message: 'User location updated',
+            location: user.location
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};

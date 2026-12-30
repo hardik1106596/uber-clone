@@ -22,7 +22,6 @@ const userSchema = new mongoose.Schema(
                 minlength: 3
             }
         },
-
         email:
         {
             type: String,
@@ -31,14 +30,31 @@ const userSchema = new mongoose.Schema(
             lowercase: true,
             trim: true
         },
-
+        location:
+        {
+            type:
+            {
+                type: String,
+                enum: ['Point'],
+                default: 'Point'
+            },
+            coordinates:
+            {
+                type: [Number],
+                default: undefined
+            }
+        },
+        locationUpdatedAt:
+        {
+            type: Date,
+            default: null
+        },
         password:
         {
             type: String,
             required: true,
             select: false
         },
-
         socketId:
         {
             type: String
@@ -59,6 +75,8 @@ const userSchema = new mongoose.Schema(
         }
     }
 );
+
+userSchema.index({ location: '2dsphere' });
 
 userSchema.methods.generateAuthToken = function ()
 {
@@ -89,5 +107,4 @@ userSchema.statics.hashPassword = async function (password)
 };
 
 const userModel = mongoose.model('user', userSchema);
-
 module.exports = userModel;

@@ -1,9 +1,9 @@
+const path = require('path');
 const dotenv = require('dotenv');
 dotenv.config();
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-
 const app = express();
 
 
@@ -50,6 +50,15 @@ app.get('/', (req, res) =>
     );
 });
 
+if (process.env.NODE_ENV === 'production') {
+    const frontendPath = path.join(__dirname, '../Frontend/dist');
+
+    app.use(express.static(frontendPath));
+
+    app.get(/^(?!\/api(?:\/|$)).*/, (req, res) => {
+        res.sendFile(path.join(frontendPath, 'index.html'));
+    });
+}
 
 // ROUTE NOT FOUND
 

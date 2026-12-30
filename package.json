@@ -1,0 +1,9 @@
+{
+    "name": "routex",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "build": "npm ci --prefix Backend && npm ci --prefix Frontend --include=dev && npm run build --prefix Frontend",
+        "start": "npm start --prefix Backend"
+    }
+}

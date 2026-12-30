@@ -125,4 +125,23 @@ router.delete( '/delete', authMiddleware.authUser, userController.deleteUser );
 // 6. LOGOUT USER
 
 router.post( '/logout', authMiddleware.authUser, userController.logoutUser );
+
+
+router.patch( '/location', authMiddleware.authUser,
+    [
+        body('latitude')
+            .isFloat({ min: -90, max: 90 })
+            .withMessage('Invalid latitude')
+            .toFloat(),
+
+        body('longitude')
+            .isFloat({ min: -180, max: 180 })
+            .withMessage('Invalid longitude')
+            .toFloat()
+    ],
+
+    userController.updateUserLocation
+);
+
+
 module.exports = router;

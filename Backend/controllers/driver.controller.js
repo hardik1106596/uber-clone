@@ -428,3 +428,51 @@ module.exports.logoutDriver = async (req, res, next) =>
         return next(error);
     }
 };
+
+
+// UPDATE DRIVER LOCATION
+
+module.exports.updateDriverLocation = async (req, res, next) => {
+    try {
+
+
+        const errors = validationResult(req);
+
+            if (!errors.isEmpty()) {
+                return res.status(400).json({
+                    errors: errors.array()
+                });
+            }
+            
+        const { latitude, longitude } = req.body;
+
+        const driver = await driverModel.findByIdAndUpdate(
+            req.driver._id,
+            {
+                location: {
+                    type: 'Point',
+                    coordinates: [longitude, latitude]
+                },
+                locationUpdatedAt: new Date()
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!driver) {
+            return res.status(404).json({
+                message: 'Driver not found'
+            });
+        }
+
+        return res.status(200).json({
+            message: 'Driver location updated',
+            location: driver.location
+        });
+
+    } catch (error) {
+        return next(error);
+    }
+};

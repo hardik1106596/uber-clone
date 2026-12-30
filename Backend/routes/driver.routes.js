@@ -233,4 +233,21 @@ router.delete( '/delete', authMiddleware.authDriver, driverController.deleteDriv
 // 6. LOGOUT DRIVER
 
 router.post('/logout', authMiddleware.authDriver, driverController.logoutDriver );
+
+router.patch( '/location', authMiddleware.authDriver,
+    [
+        body('latitude')
+            .isFloat({ min: -90, max: 90 })
+            .withMessage('Invalid latitude')
+            .toFloat(),
+
+        body('longitude')
+            .isFloat({ min: -180, max: 180 })
+            .withMessage('Invalid longitude')
+            .toFloat()
+    ],
+
+    driverController.updateDriverLocation
+);
+
 module.exports = router;

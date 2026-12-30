@@ -55,7 +55,24 @@ const driverSchema = new mongoose.Schema(
             uppercase: true,
             trim: true
         },
+        location:
+        {
+                type: {
+                    type: String,
+                    enum: ['Point'],
+                    default: 'Point'
+                },
 
+                coordinates: {
+                    type: [Number],
+                    default: undefined
+                }
+            },
+            locationUpdatedAt:
+            {
+                type: Date,
+                default: null
+            },
         vehicle:
         {
             color:
@@ -117,6 +134,8 @@ const driverSchema = new mongoose.Schema(
         }
     }
 );
+
+driverSchema.index({ location: '2dsphere' });
 
 driverSchema.methods.generateAuthToken = function ()
 {
