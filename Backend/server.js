@@ -37,8 +37,8 @@ async function startServer()
 
         await connectToDb();
 
-        // console.log('Initializing User Model');
-        // await userModel.init();
+        console.log('Initializing User Model');
+        await userModel.init();
 
         console.log('Initializing Driver Model');
         await driverModel.init();
