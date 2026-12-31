@@ -29,12 +29,7 @@ function LocationTracker({ role, token }) {
                 const { latitude, longitude } = position.coords;
 
                 try {
-                    await apiRequest(
-                        `/${role}s/location`,
-                        'PATCH',
-                        { latitude, longitude },
-                        token
-                    );
+                    await apiRequest( `/${role}s/location`, 'PATCH', { latitude, longitude }, token);
 
                     setMessage('Location updated successfully');
                 } catch (error) {

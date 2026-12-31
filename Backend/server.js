@@ -37,10 +37,19 @@ async function startServer()
 
         await connectToDb();
 
+        console.log('Initializing User Model');
         await userModel.init();
+
+        console.log('Initializing Driver Model');
         await driverModel.init();
+
+        console.log('Initializing Session Model');
         await sessionModel.init();
+
+        console.log('Initializing Blacklist Model');
         await blacklistTokenModel.init();
+
+        console.log('All models initialized successfully');
 
         server.listen(port, () =>
         {

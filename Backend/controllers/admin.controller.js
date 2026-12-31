@@ -204,8 +204,7 @@ module.exports.getUserStats = async (req, res, next) =>
 {
     try
     {
-        const stats =
-            await adminService.getUserStats();
+        const stats = await adminService.getUserStats();
 
         return res.status(200).json(
             {
@@ -228,8 +227,7 @@ module.exports.getDriverStats = async (req, res, next) =>
 {
     try
     {
-        const stats =
-            await adminService.getDriverStats();
+        const stats = await adminService.getDriverStats();
 
         return res.status(200).json(
             {
@@ -252,8 +250,7 @@ module.exports.getActivity = async (req, res, next) =>
 {
     try
     {
-        const result =
-            await adminService.getActivity(req.query);
+        const result = await adminService.getActivity(req.query);
 
         return res.status(200).json(
             {

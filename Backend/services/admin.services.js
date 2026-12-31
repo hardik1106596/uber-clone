@@ -422,8 +422,7 @@ module.exports.getDashboard = async () =>
 
 module.exports.getActivity = async (query) =>
 {
-    const { page, limit, skip } =
-        getPagination(query);
+    const { page, limit, skip } = getPagination(query);
 
     const filter =
     {
